@@ -1573,7 +1573,8 @@ document.addEventListener("click", (e) => {
    Each time the page is opened or comes back to the front (and every 15 minutes while it is open),
    it quietly fetches the newest copy from the web and compares it with what it is showing.
    If the newest copy is different, it reloads once. A guard makes sure it never reloads over and over.
-   The Refresh button at the bottom does the same thing by hand. Nothing here runs on the Claude page. */
+   The Refresh button at the bottom does the same thing by hand. Nothing here runs on the Claude page;
+   the daily refresh copies this code to the public page along with everything else. */
 const refreshBtn = () => typeof PUBLIC_URL === "undefined" ? "" :
   `<span class="refreshrow"><button type="button" class="tbtn refreshbtn" data-refresh>↻ Refresh page</button></span>`;
 const LITD_RELOADED = "litd-reloaded-for";
