@@ -236,6 +236,9 @@ ul.bldg { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; fo
 .cal-nav { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
 .cal-nav select { font: inherit; font-size: .85rem; font-weight: 600; padding: .25rem .4rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); color: var(--ink); max-width: 100%; }
 .tbtn:disabled { opacity: .4; cursor: default; }
+.refreshrow { margin-top: .4rem; }
+.refreshbtn { display: inline-flex; align-items: center; gap: .35rem; }
+.updnote { position: fixed; left: 50%; bottom: calc(5.2rem + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); z-index: 50; padding: .55rem 1rem; border-radius: 999px; background: var(--ink); color: var(--bg); font-weight: 600; font-size: .92rem; box-shadow: 0 6px 20px -8px rgba(0,0,0,.45); }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .cal-legend { display: flex; flex-wrap: wrap; gap: .3rem 1rem; font-size: .8rem; color: var(--muted); }
 .cal-legend span::before, .cal-dot { content: ""; display: inline-block; width: .75rem; height: .75rem; border-radius: 3px; margin-right: .35rem; vertical-align: -1px; }
@@ -1492,7 +1495,7 @@ function render() {
   document.getElementById("tabs").innerHTML = tabs.map(([k, label]) =>
     `<a class="tab" href="#${k}" ${k === view ? 'aria-current="page"' : ""}>${icon(k)}<span>${label}</span></a>`).join("");
   document.getElementById("views").innerHTML = `<section class="view">${["home", "events", "pastor", "prayer", "kids", "standing", "foodbank"].includes(view) ? adminBar() : ""}${VIEWS[view]()}</section>`;
-  document.getElementById("foot").innerHTML = `<span>${esc(CHURCH.name)}</span><span>${esc(CHURCH.address)} · ${esc(CHURCH.phone)}</span><span><em>Under the Same Management for 2,000 Years</em></span><span class="small">Public copy: Dec 1, 2026</span>`;
+  document.getElementById("foot").innerHTML = `<span>${esc(CHURCH.name)}</span><span>${esc(CHURCH.address)} · ${esc(CHURCH.phone)}</span><span><em>Under the Same Management for 2,000 Years</em></span><span class="small">Public copy: Dec 1, 2026</span>${refreshBtn()}`;
 }
 document.addEventListener("click", (e) => {
   const b = e.target.closest(".copybtn"); if (!b) return;
@@ -1565,6 +1568,67 @@ document.addEventListener("click", (e) => {
     navigator.share(data).catch(err => { if (!err || err.name !== "AbortError") note.textContent = "Your phone's share menu didn't open. Tap Text it or Copy message instead."; });
   }
 });
+/* Public page only: stay up to date by itself.
+   A page saved to the home screen can sit in the phone's memory for days and keep showing an old copy.
+   Each time the page is opened or comes back to the front (and every 15 minutes while it is open),
+   it quietly fetches the newest copy from the web and compares it with what it is showing.
+   If the newest copy is different, it reloads once. A guard makes sure it never reloads over and over.
+   The Refresh button at the bottom does the same thing by hand. Nothing here runs on the Claude page. */
+const refreshBtn = () => typeof PUBLIC_URL === "undefined" ? "" :
+  `<span class="refreshrow"><button type="button" class="tbtn refreshbtn" data-refresh>↻ Refresh page</button></span>`;
+const LITD_RELOADED = "litd-reloaded-for";
+const litdJustReloaded = /[?&]r=\d+/.test(location.search);
+if (litdJustReloaded) { try { history.replaceState(null, "", location.pathname + location.hash); } catch {} }
+const litdSig = (doc) => {
+  const sc = [...doc.querySelectorAll("script:not([src]):not([type])")].find(x => x.textContent.includes("const SRC = {"));
+  const st = doc.getElementById("app-style"), dt = doc.getElementById("litd-data");
+  return [st ? st.textContent : "", dt ? dt.textContent : "", sc ? sc.textContent : ""].join("\u0001");
+};
+const litdHash = (t) => { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36) + "." + t.length; };
+const litdHere = typeof PUBLIC_URL === "undefined" ? "" : litdHash(litdSig(document));
+const litdGo = async () => {
+  /* refresh the phone's stored copy too, then open the page fresh */
+  try { await fetch(location.pathname, { cache: "reload" }); } catch {}
+  location.replace(location.pathname + "?r=" + Date.now() + location.hash);
+};
+let litdLastCheck = 0, litdChecking = false;
+async function litdCheckForNewer(force) {
+  if (typeof PUBLIC_URL === "undefined" || litdChecking || document.visibilityState === "hidden") return;
+  if (!force && Date.now() - litdLastCheck < 60000) return;
+  litdChecking = true; litdLastCheck = Date.now();
+  try {
+    const res = await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" });
+    if (!res.ok) return;
+    const text = await res.text();
+    const doc = new DOMParser().parseFromString(text, "text/html");
+    if (!doc.getElementById("litd-data")) return;            /* not our page: leave it alone */
+    const there = litdHash(litdSig(doc));
+    if (there === litdHere) { try { sessionStorage.removeItem(LITD_RELOADED); } catch {} return; }
+    let tried = null;
+    try { tried = sessionStorage.getItem(LITD_RELOADED); } catch { tried = litdJustReloaded ? there : null; }
+    if (tried === there) return;                               /* already reloaded once for this copy: never loop */
+    if (document.querySelector(".sharepanel, .keepguide:not([hidden])")) { litdLastCheck = 0; return; } /* someone is reading: try again later */
+    try { sessionStorage.setItem(LITD_RELOADED, there); } catch {}
+    litdGo();
+  } catch { /* offline or blocked: keep showing what we have */ }
+  finally { litdChecking = false; }
+}
+if (typeof PUBLIC_URL !== "undefined") {
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") litdCheckForNewer(); });
+  addEventListener("pageshow", (e) => { if (e.persisted) litdCheckForNewer(true); });
+  addEventListener("focus", () => litdCheckForNewer());
+  setTimeout(() => litdCheckForNewer(true), 1500);
+  setInterval(() => litdCheckForNewer(), 15 * 60000);
+  if (litdJustReloaded) setTimeout(() => {
+    const n = document.createElement("div"); n.className = "updnote"; n.setAttribute("role", "status");
+    n.textContent = "Updated to the newest page"; document.body.appendChild(n); setTimeout(() => n.remove(), 3000);
+  }, 300);
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest("[data-refresh]"); if (!b) return;
+    b.disabled = true; b.textContent = "Refreshing…";
+    litdGo();
+  });
+}
 /* Opened on its own (the public page, or the home screen icon): use the steady phone layout above. */
 try { if (window.top === window) document.documentElement.classList.add("shell"); } catch {}
 const toTop = () => { window.scrollTo(0, 0); document.body.scrollTop = 0; };
