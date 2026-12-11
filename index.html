@@ -550,7 +550,8 @@ const smsHref = (t, after) => smsBody("", shareMsg(t, after));
 const shareBtn = (text, label, cls, after = "") => `<button type="button" class="${cls}" data-share="${esc(text)}"${after ? ` data-after="${esc(after)}"` : ""} aria-expanded="false">${icon("share")}${esc(label)}</button>`;
 const waLine = () => CHURCH.whatsappUrl ? "Join our WhatsApp group: " + CHURCH.whatsappUrl : "";
 const textHref = (body) => smsBody(CHURCH.cell.replace(/[^0-9]/g, ""), body);
-/* Public copy: Dec 6, 2026<a class="${cls}" href="tel:${esc(CHURCH.phone.replace(/[^0-9]/g, ""))}">${icon("phone")}Call the church office</a>`;
+/* Public copy: no cell number. These buttons call the church office instead. */
+const textPastor = (body, cls = "btn primary") => `<a class="${cls}" href="tel:${esc(CHURCH.phone.replace(/[^0-9]/g, ""))}">${icon("phone")}Call the church office</a>`;
 const emailPastor = (subject) => `<a class="btn" href="${esc("mailto:" + CHURCH.email + (subject ? "?subject=" + encodeURIComponent(subject) : ""))}" target="_blank" rel="noopener">${icon("mail")}Email</a>`;
 const linkBtn = (url, label, cls = "", ic = "link") => `<a class="btn ${cls}" href="${esc(url)}" target="_blank" rel="noopener">${icon(ic)}${esc(label)}</a>`;
 /* Questions: one person who takes calls and texts for the church (CHURCH.questions). */
