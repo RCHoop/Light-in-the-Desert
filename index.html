@@ -306,6 +306,8 @@ ol.faith .refs { color: var(--rose); font-size: .9rem; }
 .invite h2 { font-size: 1.45rem; }
 .invite p { max-width: 52ch; }
 .recaplead { font-size: 1.1rem; }
+.weekhead { font-size: clamp(1.9rem, 7.5vw, 2.6rem); line-height: 1.15; text-wrap: balance; margin: 0; }
+.weekdate { margin: 0; font-size: 1.1rem; font-weight: 600; color: var(--muted); }
 .nextweek { margin-top: 1.4rem; }
 .nextweek h3 { margin-top: .4rem; }
 /* Welcome: a sunrise card that echoes the header (purple sky, rising sun, light rays, desert ridge). */
@@ -1283,7 +1285,7 @@ const VIEWS = {
   },
 
   bulletin: () => `
-    <div class="section-head"><div class="stack" style="gap:.3rem"><span class="kicker">What happened at church this week</span><h2>${esc(WEEK.date)}</h2></div><span class="chip warm">${esc(WEEK.season)}</span></div>
+    <div class="section-head"><div class="stack" style="gap:.2rem"><h2 class="weekhead">What happened at church this week</h2><p class="weekdate">${esc(WEEK.date)}</p></div><span class="chip warm">${esc(WEEK.season)}</span></div>
     <p class="recaplead">${esc(WEEK.sermon.preacher)} brought the message “${esc(WEEK.sermon.title)}.”</p>
     ${(WEEK.today || []).length ? `<ul class="plist recap">${WEEK.today.map(t => `<li>${esc(t)}</li>`).join("")}</ul>` : ""}
     <div class="two">
