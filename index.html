@@ -85,6 +85,13 @@ section.view { display: grid; gap: 1.9rem; }
 
 .feature { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.4rem; display: grid; gap: 1rem; box-shadow: 0 6px 24px -14px rgba(42,35,64,.35); }
 .feature .date { font-family: var(--font-display); font-size: 1.5rem; }
+.calbox { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1rem; padding: 1.1rem 1.3rem; border-radius: 14px; background: var(--surface); border: 1px solid var(--accent); color: inherit; text-decoration: none; box-shadow: 0 6px 24px -14px rgba(42,35,64,.35); }
+.calbox:hover, .calbox:focus-visible { background: var(--accent-soft); }
+.calbox .calicon { display: grid; place-items: center; width: 3rem; height: 3rem; border-radius: 12px; background: var(--accent-soft); color: var(--accent-ink); }
+.calbox .calicon svg { width: 1.6rem; height: 1.6rem; }
+.calbox .caltitle { font-family: var(--font-display); font-size: 1.35rem; }
+.calbox .calsub { color: var(--accent-ink); font-weight: 600; }
+.calbox .calgo { font-size: 2rem; color: var(--accent); line-height: 1; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; }
 .chip { display: inline-flex; align-items: center; gap: .35rem; font-size: .82rem; font-weight: 600; padding: .2rem .65rem; border-radius: 999px; background: var(--sage-soft); color: var(--sage); }
 .chip.warm { background: var(--accent-soft); color: var(--accent-ink); }
@@ -1201,6 +1208,12 @@ const VIEWS = {
       <div class="btns">${linkBtn(CHURCH.facebookUrl, live ? "Watch live now" : "Watch on Facebook Live", "primary", "play")}<a class="btn" href="#bulletin">${icon("bulletin")}Read the bulletin</a>${shareBtn("Light in the Desert church, Yucca: this week's bulletin, events and prayer list.", "Share by text", "btn", waLine())}</div>
       ${WEEK.credit ? `<p class="muted small">${esc(WEEK.credit)}</p>` : ""}
     </div>
+
+    <a class="calbox" href="#events" aria-label="Church Calendar: see what's happening">
+      <span class="calicon">${icon("events")}</span>
+      <span class="stack" style="gap:.15rem"><span class="caltitle">Church Calendar</span><span class="calsub">See What’s Happening</span>${upcoming()[0] ? `<span class="muted small">Next: ${esc(fmtDay(upcoming()[0].date))} · ${esc(upcoming()[0].title)}</span>` : ""}</span>
+      <span class="calgo" aria-hidden="true">›</span>
+    </a>
 
     ${keepBox()}
 
