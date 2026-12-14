@@ -569,10 +569,11 @@ const textHref = (body) => smsBody(CHURCH.cell.replace(/[^0-9]/g, ""), body);
 const textPastor = (body, cls = "btn primary") => `<a class="${cls}" href="tel:${esc(CHURCH.phone.replace(/[^0-9]/g, ""))}">${icon("phone")}Call the church office</a>`;
 const emailPastor = (subject) => `<a class="btn" href="${esc("mailto:" + CHURCH.email + (subject ? "?subject=" + encodeURIComponent(subject) : ""))}" target="_blank" rel="noopener">${icon("mail")}Email</a>`;
 const linkBtn = (url, label, cls = "", ic = "link") => `<a class="btn ${cls}" href="${esc(url)}" target="_blank" rel="noopener">${icon(ic)}${esc(label)}</a>`;
-/* Questions: one person who takes calls and texts for the church (CHURCH.questions). */
+/* Questions: one person who takes texts for the church (CHURCH.questions). */
 const askRob = (body = "") => { const q = CHURCH.questions || {}; if (!q.phone) return "";
   const num = q.phone.replace(/[^0-9]/g, ""), first = String(q.name || "us").split(" ")[0];
-  return `<div class="banner ask"><strong>Questions? Call or text ${esc(q.name)} at ${esc(q.phone)}</strong><div class="btns"><a class="btn primary" href="tel:${num}">${icon("phone")}Call ${esc(first)}</a><a class="btn" href="${esc(smsBody(num, body))}" target="_blank" rel="noopener">${icon("text")}Text ${esc(first)}</a></div></div>`; };
+  /* Rob asked (Dec 14) for text only: no number shown and no Call button. */
+  return `<div class="banner ask"><strong>Questions? Text ${esc(q.name)}</strong><div class="btns"><a class="btn primary" href="${esc(smsBody(num, body))}" target="_blank" rel="noopener">${icon("text")}Text ${esc(first)}</a></div></div>`; };
 
 const TABS = [["home", "Home"], ["bulletin", "This Week"], ["scripture", "Scripture"], ["prayer", "Prayer"], ["events", "Events"], ["pastor", "Pastor"], ["kids", "Children"], ["standing", "Blog"], ["connect", "Connect"]];
 const INVITE = { head: "Light travels farther when it's shared.", sub: "Text this page to a friend, neighbor or family member." };
